@@ -1,134 +1,27 @@
 
 import streamlit as st
 import requests
-import pandas as pd
 import os
 
-# =====================================================
-# KONFIGURASI
-# =====================================================
-
 st.set_page_config(
-    page_title="SEMEL | Smart Exploration of Legal Materials",
+    page_title="SEMEL",
     page_icon="⚖️",
     layout="wide"
 )
 
-API_URL = st.secrets.get(
-    "SEMEL_API_URL",
-    os.getenv("SEMEL_API_URL", "")
-).rstrip("/")
+API_URL = st.secrets["SEMEL_API_URL"].rstrip("/")
+API_KEY = st.secrets["SEMEL_API_KEY"]
 
-API_KEY = st.secrets.get(
-    "SEMEL_API_KEY",
-    os.getenv("SEMEL_API_KEY", "")
-)
-
-# =====================================================
-# STYLE
-# =====================================================
-
-st.markdown("""
-<style>
-    .main-title {
-        font-size: 34px;
-        font-weight: 750;
-        color: #17365D;
-        margin-bottom: 0;
-    }
-    .subtitle {
-        color: #64748b;
-        font-size: 15px;
-        margin-bottom: 25px;
-    }
-    .result-card {
-        padding: 18px;
-        border: 1px solid #dbe3ef;
-        border-radius: 12px;
-        margin-bottom: 12px;
-    }
-    .rank {
-        font-size: 13px;
-        color: #64748b;
-        font-weight: 600;
-    }
-    .article-title {
-        font-size: 20px;
-        font-weight: 700;
-        color: #17365D;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-# =====================================================
-# HEADER
-# =====================================================
-
-st.markdown(
-    '<div class="main-title">⚖️ SEMEL</div>',
-    unsafe_allow_html=True
-)
-
-st.markdown(
-    '<div class="subtitle">'
-    'Smart Exploration of Legal Materials — '
-    'Eksplorasi ketentuan hukum berdasarkan narasi kasus.'
-    '</div>',
-    unsafe_allow_html=True
-)
-
-# =====================================================
-# STATUS BACKEND
-# =====================================================
-
-def cek_backend():
-    if not API_URL or not API_KEY:
-        return False, "Konfigurasi API belum diisi."
-
-    try:
-        response = requests.get(
-            f"{API_URL}/health",
-            headers={"Authorization": f"Bearer {API_KEY}"},
-            timeout=15
-        )
-
-        response.raise_for_status()
-        data = response.json()
-
-        if data.get("status") == "ready":
-            return True, data.get("message", "Backend siap.")
-
-        return False, data.get("message", "Backend belum siap.")
-
-    except requests.RequestException as e:
-        return False, f"Backend tidak dapat dihubungi: {e}"
-
-
-backend_ready, backend_message = cek_backend()
-
-if backend_ready:
-    st.success(f"Backend aktif — {backend_message}")
-else:
-    st.warning(f"Backend belum siap — {backend_message}")
-
-# =====================================================
-# INPUT KASUS
-# =====================================================
-
-st.subheader("Eksplorasi Pasal")
-
+st.title("⚖️ SEMEL")
+st.subheader("Smart Exploration of Legal Materials")
 st.write(
-    "Masukkan kronologi atau narasi kasus untuk menemukan "
-    "maksimal lima ketentuan hukum yang relevan."
+    "Sistem eksplorasi materi hukum berdasarkan narasi kasus."
 )
 
 narasi = st.text_area(
-    "Narasi kasus",
-    height=180,
-    placeholder=(
-        "Contoh: Seseorang mengambil barang milik orang lain "
-        "tanpa izin pemiliknya..."
-    )
+    "Masukkan Narasi Kasus",
+    height=220,
+    placeholder="Tuliskan kronologi kasus hukum di sini..."
 )
 
 top_k = st.slider(
@@ -138,129 +31,90 @@ top_k = st.slider(
     value=5
 )
 
-# =====================================================
-# PROSES PENCARIAN
-# =====================================================
-
-if st.button(
-    "🔍 Cari Pasal Relevan",
-    type="primary",
-    use_container_width=True
-):
+if st.button("Cari Pasal", type="primary"):
 
     if len(narasi.strip()) < 30:
-        st.error("Narasi minimal 30 karakter.")
-
-    elif not API_URL or not API_KEY:
-        st.error("Konfigurasi backend belum tersedia.")
+        st.warning("Narasi minimal 30 karakter.")
 
     else:
-        try:
-            with st.spinner(
-                "SEMEL sedang menganalisis narasi dan mencari pasal..."
-            ):
+        headers = {
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json"
+        }
 
+        payload = {
+            "narasi": narasi,
+            "top_k": top_k
+        }
+
+        with st.spinner("Sedang mencari pasal..."):
+
+            try:
                 response = requests.post(
                     f"{API_URL}/predict",
-                    headers={
-                        "Authorization": f"Bearer {API_KEY}"
-                    },
-                    json={
-                        "narasi": narasi,
-                        "top_k": top_k
-                    },
-                    timeout=600
+                    headers=headers,
+                    json=payload,
+                    timeout=120
                 )
 
                 response.raise_for_status()
                 data = response.json()
 
-            results = data.get("results", [])
+                if data["status"] == "success":
 
-            if not results:
-                st.warning(
-                    "Tidak ditemukan rekomendasi pasal yang valid."
-                )
+                    st.success("Pencarian berhasil!")
 
-            else:
-                st.success(
-                    f"Berhasil menemukan {len(results)} rekomendasi."
-                )
+                    st.caption(
+                        f"Metode pencarian: {data['method']}"
+                    )
 
-                st.info(
-                    f"Metode yang digunakan: **{data.get('method', 'Tidak diketahui')}**"
-                )
+                    results = data.get("results", [])
 
-                # =========================================
-                # HASIL REKOMENDASI
-                # =========================================
+                    if not results:
+                        st.info("Tidak ditemukan hasil.")
 
-                for item in results:
+                    for i, result in enumerate(results, 1):
 
-                    with st.container(border=True):
+                        with st.expander(
+                            f"{i}. {result['article_label']} "
+                            f"— {result['law_name']} "
+                            f"(Skor: {result['skor']})",
+                            expanded=(i == 1)
+                        ):
 
-                        st.markdown(
-                            f"**Peringkat {item.get('Rank', '-') }**"
-                        )
+                            st.write("**ID Pasal**")
+                            st.write(result["article_id"])
 
-                        st.subheader(
-                            str(item.get("Pasal", "Pasal tidak diketahui"))
-                        )
+                            st.write("**Isi Pasal**")
+                            st.write(result["article_text"])
 
-                        st.caption(
-                            item.get("Undang-Undang", "")
-                        )
-
-                        st.write(
-                            item.get("Alasan Ranking", "")
-                        )
-
-                        with st.expander("Lihat teks ketentuan"):
-                            st.write(
-                                item.get("Teks Ketentuan", "")
+                            st.write("**Skor Pencocokan**")
+                            st.progress(
+                                min(
+                                    max(
+                                        float(result["skor"]) / 100,
+                                        0
+                                    ),
+                                    1
+                                )
                             )
 
-                        with st.expander("Lihat bukti unsur"):
                             st.write(
-                                item.get("Bukti Unsur", "")
+                                f"{result['skor']:.2f}/100"
                             )
 
-                # =========================================
-                # DOWNLOAD HASIL
-                # =========================================
+                            st.write("**Detail Skor**")
+                            st.json(result["detail_skor"])
 
-                df = pd.DataFrame(results)
+                else:
+                    st.error("Pencarian gagal.")
 
-                st.download_button(
-                    label="⬇️ Download hasil CSV",
-                    data=df.to_csv(
-                        index=False
-                    ).encode("utf-8-sig"),
-                    file_name="hasil_semel.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
+            except requests.exceptions.HTTPError as e:
+                st.error(f"HTTP Error: {e}")
+                st.code(response.text)
 
-        except requests.Timeout:
-            st.error(
-                "Proses melebihi batas waktu. "
-                "Coba ulangi atau periksa koneksi backend Colab."
-            )
+            except requests.exceptions.RequestException as e:
+                st.error(f"Koneksi API gagal: {e}")
 
-        except requests.RequestException as e:
-            st.error(f"Terjadi kesalahan API: {e}")
-
-        except Exception as e:
-            st.error(f"Terjadi kesalahan: {e}")
-
-# =====================================================
-# FOOTER
-# =====================================================
-
-st.divider()
-
-st.caption(
-    "SEMEL — Smart Exploration of Legal Materials. "
-    "Hasil merupakan rekomendasi eksplorasi ketentuan hukum "
-    "untuk ditinjau lebih lanjut, bukan penetapan hukum."
-)
+            except Exception as e:
+                st.error(f"Terjadi kesalahan: {e}")
