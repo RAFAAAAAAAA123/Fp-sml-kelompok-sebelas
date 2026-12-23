@@ -1,0 +1,15 @@
+pandas
+numpy
+scikit-learn
+matplotlib
+networkx
+torch
+transformers>=4.51,<5
+accelerate
+bitsandbytes
+fastapi
+uvicorn
+pyngrok
+nest-asyncio
+rapidfuzz
+requests

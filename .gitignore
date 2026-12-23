@@ -1,0 +1,13 @@
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# data besar, checkpoint, model
+checkpoint/
+*.jsonl
+*.zip
+*.pt
+*.safetensors

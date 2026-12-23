@@ -1,0 +1,7 @@
+# Catatan setelan notebook 02 (dokumentasi, belum dibaca oleh kode)
+model: Qwen/Qwen3-4B
+max_chars: 3500
+batch_size: 16
+max_new_tokens: 220
+max_retry_tokens: 500
+n_shards: 3
