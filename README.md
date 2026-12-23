@@ -3,7 +3,10 @@
 Eksplorasi kandidat pasal berdasarkan narasi perkara. `app.py` adalah antarmuka Streamlit yang memanggil API (`/predict`) yang dijalankan dari notebook 01.
 
 ## Anggota
-- [Nama — NRP] (isi semua anggota)
+- Farros Raditya Ahmad Sifana — 5003241017
+- Irfan Maulana — 5003241083
+- Rafa Shabiqa Adnin Imtiyaz — 5003241109
+- Ahmad Qadavi — 5003241126
 
 ## Struktur
 ```
