@@ -1,7 +1,7 @@
-# Catatan setelan notebook 02 (dokumentasi, belum dibaca oleh kode)
-model: Qwen/Qwen3-4B
-max_chars: 3500
-batch_size: 16
-max_new_tokens: 220
-max_retry_tokens: 500
-n_shards: 3
+# Record of the settings used (not read by the code)
+split: random 80/10/10, seed 42
+llm: Qwen/Qwen3-4B, fp16, greedy, thinking off
+element_graph: {threshold: 70, idf: false}
+case_graph: {K: 30, lambda: 0, ngram_range: [1, 2], max_features: 50000, min_df: 2}
+baselines: {max_features: 20000, sgd_seeds: [42, 123, 2024]}
+rerank: {candidates: 10, article_chars: 800, shards: 3}
