@@ -1,15 +1,11 @@
-pandas
-numpy
-scikit-learn
-matplotlib
-networkx
-torch
-transformers>=4.51,<5
-accelerate
-bitsandbytes
-fastapi
-uvicorn
-pyngrok
-nest-asyncio
-rapidfuzz
-requests
+# Recorded from Google Colab on 25 December 2026
+accelerate==1.16.0
+google-api-python-client==2.204.1
+networkx==3.7
+numpy==2.4.6
+pandas==2.2.3
+pypdf==7.4.2
+rapidfuzz==4.0.1
+scikit-learn==1.6.1
+torch==2.14.1
+transformers==4.57.6
